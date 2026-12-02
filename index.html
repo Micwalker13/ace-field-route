@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#051EA7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="ace-logo.jpg">
+  <title>ACE, Wed Dec 2, 2026</title>
+  <style>
+    :root {
+      --bg: #f3f2ee;
+      --paper: #ffffff;
+      --ink: #1c1c1a;
+      --muted: #5c5c56;
+      --line: #d9d7d0;
+      --accent: #051EA7;
+      --accent-ink: #ffffff;
+      --badge: #051EA7;
+      --warn: #dc4c33;
+      --ok: #051EA7;
+      --red: #dc4c33;
+      --dim: 1;
+      --radius: 16px;
+      --tap: 48px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --pad: max(16px, env(safe-area-inset-left));
+      --padr: max(16px, env(safe-area-inset-right));
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --paper: #151e2e;
+        --ink: #f1f5f9;
+        --muted: #94a3b8;
+        --line: #2d3a4f;
+        --accent: #4c7eff;       /* lighter brand blue for dark bg */
+        --accent-ink: #ffffff;
+        --badge: #4c7eff;
+        --warn: #ff6b4a;         /* lighter brand orange */
+        --ok: #4c7eff;
+        --red: #ff6b4a;
+      }
+    }
+    /* Manual dark mode override */
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --paper: #151e2e;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #2d3a4f;
+      --accent: #4c7eff;
+      --accent-ink: #ffffff;
+      --badge: #4c7eff;
+      --warn: #ff6b4a;
+      --ok: #4c7eff;
+      --red: #ff6b4a;
+    }
+    [data-theme="light"] {
+      --bg: #f3f2ee;
+      --paper: #ffffff;
+      --ink: #1c1c1a;
+      --muted: #5c5c56;
+      --line: #d9d7d0;
+      --accent: #051EA7;
+      --accent-ink: #ffffff;
+      --badge: #051EA7;
+      --warn: #dc4c33;
+      --ok: #051EA7;
+      --red: #dc4c33;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    h1, h2, p { margin: 0; }
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px var(--padr) 120px var(--pad);
+      padding-top: max(20px, env(safe-area-inset-top));
+    }
+    header { margin-bottom: 16px; }
+    header h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .lede {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .metrics.four { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 560px) {
+      .metrics.four { grid-template-columns: repeat(4, 1fr); }
+    }
+    .metric {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .metric .val {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .metric .lab {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 0 12px;
+      background: var(--bg);
+    }
+    .tab {
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      cursor: pointer;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .tab .count {
+      margin-left: 4px;
+      opacity: 0.8;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn, .linkbtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: var(--tap);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      text-decoration: none;
+      cursor: pointer;
+      flex: 1 1 140px;
+    }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn.primary, .linkbtn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn.selected, .linkbtn.selected {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn.quiet { flex: 0 1 auto; }
+    .field, .select-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .field label, .select-wrap label, .toggle {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      font-size: 16px;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: var(--tap);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .toggle input { width: 20px; height: 20px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card.dim { opacity: 0.7; }
+    .stop-top { display: flex; gap: 12px; align-items: flex-start; }
+    .badge {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--badge);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    @media (prefers-color-scheme: dark) {
+      .badge { color: #102015; }
+    }
+    .title { font-size: 17px; font-weight: 600; line-height: 22px; }
+    .sub { font-size: 14px; color: var(--muted); line-height: 20px; }
+    .body { font-size: 15px; line-height: 22px; }
+    .section-h {
+      margin: 24px 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .caption { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+    .callout, .note {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--paper);
+      margin: 16px 0;
+    }
+    .callout strong { display: block; margin-bottom: 6px; }
+    .copybox {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      max-height: 420px;
+      overflow: auto;
+    }
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+    }
+    .dock .linkbtn { flex: 1 1 auto; max-width: 520px; }
+    .topbtn {
+      min-height: 40px;
+      padding: 8px 12px;
+      flex: 0 0 auto;
+    }
+    .hidden { display: none; }
+    .warn { color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img src="ace-logo.jpg" alt="ACE" style="height:44px;width:44px;border-radius:10px;object-fit:cover">
+          <div>
+            <h1 id="pageTitle" style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.02em">ACE</h1>
+            <p class="lede" style="margin:2px 0 0;font-size:13px">Champion Field Route · Pilot Point</p>
+          </div>
+        </div>
+        <button type="button" id="themeToggle" class="btn" style="padding:8px 12px;font-size:14px" aria-label="Toggle dark mode">🌙</button>
+      </div>
+      <p class="lede">Work the loop from 210 Scott Lane in Pilot Point: check off stops, log outcomes and notes, navigate in Google Maps, and copy an end-of-day summary.</p>
+    </header>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <main id="main"></main>
+  </div>
+  <div class="dock" id="dock"></div>
+
+  <script>
+/* ── Route data: Dec 2, 2026. Edit the STOPS array to add, change, or remove stops. ── */
+const OFFICE = { lat: 33.39983, lon: -96.96165 };
+const OFFICE_ADDR = "210+Scott+Lane,+Pilot+Point,+TX+76258";
+const STORAGE_KEY = "ace-field-route-2026-12-02-v1";
+const OUTCOMES = ["Talked to super", "Lead", "Quote requested", "No one there", "Skip"];
+
+// Multi-day planning: routes stored by date
+var PLAN_KEY = "champion-field-plan-v1";
+var currentDate = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+function nearestNeighbor(stops, startLat, startLon) {
+  if (!stops.length) return [];
+  var remaining = stops.slice();
+  var route = [];
+  var current = { lat: startLat, lon: startLon };
+  while (remaining.length) {
+    var best = 0;
+    var bestDist = Infinity;
+    for (var i = 0; i < remaining.length; i++) {
+      var d = miles(current.lat, current.lon, remaining[i].lat, remaining[i].lon);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    var next = remaining.splice(best, 1)[0];
+    route.push(next);
+    current = next;
+  }
+  return route;
+}
+
+function twoOpt(route) {
+  if (route.length < 4) return route;
+  var improved = true;
+  var best = route.slice();
+  while (improved) {
+    improved = false;
+    for (var i = 0; i < best.length - 1; i++) {
+      for (var j = i + 2; j < best.length; j++) {
+        if (j === best.length - 1 && i === 0) continue;
+        var a = i === 0 ? { lat: OFFICE.lat, lon: OFFICE.lon } : best[i - 1];
+        var b = best[i];
+        var c = best[j];
+        var d = j === best.length - 1 ? { lat: OFFICE.lat, lon: OFFICE.lon } : best[j + 1];
+        var oldDist = miles(a.lat, a.lon, b.lat, b.lon) + miles(c.lat, c.lon, d.lat, d.lon);
+        var newDist = miles(a.lat, a.lon, c.lat, c.lon) + miles(b.lat, b.lon, d.lat, d.lon);
+        if (newDist < oldDist - 0.01) {
+          // Reverse segment i to j
+          var segment = best.slice(i, j + 1).reverse();
+          best = best.slice(0, i).concat(segment, best.slice(j + 1));
+          improved = true;
+          break;
+        }
+      }
+      if (improved) break;
+    }
+  }
+  return best;
+}
+
+function optimizeCurrentRoute() {
+  var enabled = routeStops();
+  if (enabled.length < 2) return;
+  var must = enabled.filter(function (s) { return s.mustStop; });
+  var others = enabled.filter(function (s) { return !s.mustStop; });
+  // Nearest neighbor on all enabled, but we'll force must-stops to stay
+  var nn = nearestNeighbor(enabled, OFFICE.lat, OFFICE.lon);
+  var optimized = twoOpt(nn);
+  // Rebuild order: keep relative of must-stops, but use optimized order for the set
+  var newOrderIds = optimized.map(function (s) { return s.id; });
+  // Ensure all original order items are present
+  var fullOrder = saved.order.slice();
+  var enabledSet = {};
+  enabled.forEach(function (s) { enabledSet[s.id] = true; });
+  // Place optimized enabled stops in the new order, others stay
+  var result = [];
+  var optIdx = 0;
+  fullOrder.forEach(function (id) {
+    if (enabledSet[id]) {
+      if (optIdx < newOrderIds.length) result.push(newOrderIds[optIdx++]);
+    } else {
+      result.push(id);
+    }
+  });
+  // Add any missing
+  newOrderIds.forEach(function (id) {
+    if (result.indexOf(id) < 0) result.push(id);
+  });
+  saved.order = result;
+  persist();
+  render();
+}
+
+function loadPlan() {
+  try {
+    var raw = localStorage.getItem(PLAN_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function savePlan(plan) {
+  try {
+    localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+  } catch (e) {}
+}
+
+var plan = loadPlan();
+
+function getDayRoute(date) {
+  if (!plan[date]) {
+    // Default: use current STOPS as today's route, optimized
+    plan[date] = { order: STOPS.map(function (s) { return s.id; }), on: {} };
+    STOPS.forEach(function (s) { plan[date].on[s.id] = !s.optional; });
+  }
+  return plan[date];
+}
+
+function setDayRoute(date, data) {
+  plan[date] = data;
+  savePlan(plan);
+}
+
+function switchToDate(date) {
+  // Save current day first
+  if (currentDate) {
+    plan[currentDate] = { order: saved.order.slice(), on: Object.assign({}, saved.on) };
+    savePlan(plan);
+  }
+  currentDate = date;
+  var day = getDayRoute(date);
+  saved.order = day.order.slice();
+  saved.on = Object.assign({}, day.on);
+  persist();
+  render();
+}
+
+function ensureTodayReady() {
+  var today = new Date().toISOString().slice(0, 10);
+  if (!plan[today]) {
+    // Generate optimized route for today from core stops
+    var core = STOPS.filter(function (s) { return !s.optional; });
+    var nn = nearestNeighbor(core, OFFICE.lat, OFFICE.lon);
+    var opt = twoOpt(nn);
+    plan[today] = {
+      order: opt.map(function (s) { return s.id; }).concat(STOPS.filter(function (s) { return s.optional; }).map(function (s) { return s.id; })),
+      on: {}
+    };
+    STOPS.forEach(function (s) { plan[today].on[s.id] = !s.optional; });
+    savePlan(plan);
+  }
+  if (currentDate === today) switchToDate(today);
+}
+
+const STOPS = [
+  {
+    id: "s1",
+    title: "Armor Site Services",
+    town: "Aubrey",
+    company: "Armor Site Services",
+    group: "Jobs",
+    kind: "Hot job",
+    detail: "Downtown retention pond and Sherman St culvert. Awarded Nov 19 for $755K. About 10 minutes from the yard. See if they have started and who is running the job.",
+    note: "The exact pond and culvert were not pin-pointed, so this pin is downtown at Sherman Dr and Main St, near the railroad corridor.",
+    location: "Sherman Dr and Main St, downtown Aubrey",
+    lat: 33.30461,
+    lon: -96.98628,
+    approx: true
+  },
+  {
+    id: "s2",
+    title: "SYB Construction",
+    town: "Celina",
+    company: "SYB Construction",
+    group: "Jobs",
+    kind: "Hot job",
+    detail: "Oklahoma Dr improvements from Pecan St to Malone St. Awarded Nov 20 for $2.30M. Ask the PM for a mobilization date.",
+    note: "The pin is the midpoint of that short stretch, about 0.2 miles from each end.",
+    location: "Oklahoma Dr between Pecan St and Malone St",
+    lat: 33.32568,
+    lon: -96.7825,
+    approx: true
+  },
+  {
+    id: "s3",
+    title: "Sinacola, Dallas Pkwy at Punk Carter",
+    town: "Celina",
+    company: "Mario Sinacola & Sons",
+    group: "Jobs",
+    kind: "Hot job",
+    detail: "Dallas Pkwy at Punk Carter Pkwy. First of the two Celina DNT intersection sites. Light Farms Way is the next stop, 0.8 miles south.",
+    note: "The intersection is approximate, from a West Punk Carter Parkway geocode at Dallas Pkwy.",
+    location: "Dallas Pkwy and W Punk Carter Pkwy",
+    lat: 33.28584,
+    lon: -96.81337,
+    approx: true
+  },
+  {
+    id: "s4",
+    title: "Sinacola, Dallas Pkwy at Light Farms",
+    town: "Celina",
+    company: "Mario Sinacola & Sons",
+    group: "Jobs",
+    kind: "Hot job",
+    detail: "Dallas Pkwy at Light Farms Way. Second Celina DNT intersection on the $3.17M job, 330 days to substantial completion.",
+    location: "Light Farms Way and Dallas Pkwy",
+    lat: 33.2749,
+    lon: -96.81283
+  },
+  {
+    id: "s5",
+    title: "Sizelove SVL75-3W",
+    town: "Prosper",
+    company: "Sizelove Construction",
+    group: "Sizelove",
+    kind: "Sizelove Construction",
+    detail: "A Sizelove Construction compact track loader last reported on West 5th Street, 2.4 miles south of Light Farms. No public project is tied to this point. This is a contractor Michael asked to visit.",
+    location: "West 5th Street, Prosper",
+    lat: 33.24013,
+    lon: -96.80747,
+    units: [
+      { model: "SVL75-3W", serial: "KBCZ053CVP1H15729", hours: "2,819 hrs", last: "Tue, Dec 1, 3:45 AM CT", fleet: "Sizelove Construction" }
+    ]
+  },
+  {
+    id: "s6",
+    title: "Zimmerer SVL97-2HFC",
+    town: "Prosper",
+    company: "Zimmerer Rental",
+    group: "Zimmerer",
+    kind: "TED machine",
+    detail: "A Zimmerer compact track loader last reported in Lakewood at Brookhollow. No public project or contractor is tied to this point. Treat it as a sales hypothesis.",
+    location: "Lakewood Drive, Lakewood at Brookhollow",
+    lat: 33.22463,
+    lon: -96.75574,
+    units: [
+      { model: "SVL97-2HFC", serial: "KBCZ064CPR1E85319", hours: "2,659 hrs", last: "Sun, Nov 29, 5:37 PM CT", fleet: "Zimmerer" }
+    ]
+  },
+  {
+    id: "s7",
+    title: "Champion unit 78421, DPF alert",
+    town: "McKinney",
+    company: "Champion SVL97-2 unit 78421",
+    group: "Champion",
+    kind: "Customer visit",
+    detail: "Champion SVL97-2 unit 78421 logged a Level 2 DPF regeneration required alert. This is a must-stop customer visit, not a prospecting call.",
+    note: "Geocoders did not match the street number, so the map pin is approximate, near Spur 399 and Medical Center Drive. Navigate uses the confirmed address, 3151 Spur 399, McKinney, TX 75069.",
+    location: "3151 Spur 399, McKinney, TX 75069",
+    lat: 33.16802,
+    lon: -96.63596,
+    approx: true,
+    mustStop: true,
+    navAddr: "3151+Spur+399,+McKinney,+TX+75069"
+  },
+  {
+    id: "s8",
+    title: "Schafer Rental U35-4R1",
+    town: "McKinney",
+    company: "Schafer Rental",
+    group: "Schafer",
+    kind: "Schafer Rental",
+    detail: "A Schafer Rental mini excavator last reported on East Herndon Street, 2.5 miles northeast of the Spur 399 stop, on the way to the courthouse. No public project is tied to this point. This is a rental fleet Michael asked to visit.",
+    location: "East Herndon Street, McKinney",
+    lat: 33.1986,
+    lon: -96.61416,
+    units: [
+      { model: "U35-4R1", serial: "KBCCZ78CKS3E27850", hours: "98 hrs", last: "Tue, Dec 1, 9:55 PM CT", fleet: "Schafer Rental" }
+    ]
+  },
+  {
+    id: "s9",
+    title: "Crossland, Collin County Courthouse",
+    town: "McKinney",
+    company: "Crossland Construction",
+    group: "Jobs",
+    kind: "Hot job",
+    detail: "Collin County Courthouse expansion Phase 1. GMP 1 civil and drilled piers were approved Oct 19. Ask who has the civil work.",
+    location: "2100 Bloomdale Road, McKinney, TX 75071",
+    lat: 33.2399,
+    lon: -96.63397
+  },
+  {
+    id: "s10",
+    title: "Dean Construction, Finley Park",
+    town: "Anna",
+    company: "Dean Construction",
+    group: "Jobs",
+    kind: "Hot job",
+    detail: "Finley Park build-out. Council approved a $6.66M GMP on Nov 17, with a December 2026 or January 2027 start.",
+    note: "The intersection pin is approximate, from public street geocodes of Finley Blvd and Leonard Ave.",
+    location: "Southeast corner of Finley Blvd and Leonard Ave",
+    lat: 33.33381,
+    lon: -96.54149,
+    approx: true
+  },
+  {
+    id: "s11",
+    title: "Zimmerer SVL97-2HFC",
+    town: "Anna",
+    company: "Zimmerer Rental",
+    group: "Zimmerer",
+    kind: "TED machine",
+    detail: "A Zimmerer compact track loader last reported on Dogwood Drive, about 1.4 miles from Finley Park, on the way back toward Pilot Point. No public project or contractor is tied to this point. Treat it as a sales hypothesis.",
+    location: "Dogwood Drive, Anna",
+    lat: 33.3484,
+    lon: -96.55813,
+    units: [
+      { model: "SVL97-2HFC", serial: "KBCZ064CPR1F86716", hours: "1,090 hrs", last: "Sun, Nov 29, 4:03 PM CT", fleet: "Zimmerer" }
+    ]
+  },
+  {
+    id: "o1",
+    title: "Sizelove SVL75-3W, Little Elm",
+    town: "Little Elm",
+    company: "Sizelove Construction",
+    group: "Sizelove",
+    kind: "Optional",
+    detail: "A Sizelove SVL75-3W last reported on Dawn Spring Drive in Sunset Pointe, Little Elm. It is 8.3 miles southwest of Light Farms and 6.9 miles from the Prosper Sizelove stop, a detour of about 13 straight-line miles, so it is not on the core loop.",
+    location: "Dawn Spring Drive, Sunset Pointe, Little Elm",
+    lat: 33.18265,
+    lon: -96.90499,
+    optional: true,
+    units: [
+      { model: "SVL75-3W", serial: "KBCZ053CCR1L34204", hours: "1,397 hrs", last: "Mon, Nov 30, 4:26 PM CT", fleet: "Sizelove Construction" }
+    ]
+  },
+  {
+    id: "o2",
+    title: "North Texas Contracting SVL75-3HW, Plano",
+    town: "Plano",
+    company: "North Texas Contracting",
+    group: "North Texas Contracting",
+    kind: "Optional",
+    detail: "A North Texas Contracting SVL75-3HW last reported on 18th Street in Plano. It is about 10 miles south of Spur 399, near Williams High School, and would add about 21 straight-line miles of detour.",
+    location: "18th Street, Plano",
+    lat: 33.02365,
+    lon: -96.68752,
+    optional: true,
+    units: [
+      { model: "SVL75-3HW", serial: "KBCZ053CTS1L49737", hours: "262 hrs", last: "Mon, Nov 30, 4:36 PM CT", fleet: "North Texas Contracting" }
+    ]
+  },
+  {
+    id: "o3",
+    title: "Fox SVL97-2, Mosaic",
+    town: "Celina",
+    company: "Fox Rental",
+    group: "Fox",
+    kind: "Optional",
+    detail: "The Fox SVL97-2 in Mosaic, west Celina, last reported near Sunrise Lane (GPS on Meander Way). It was yesterday's Loop 1 stop, and it is a 2.3-mile westward jog from Light Farms. Skip it if you already walked the site.",
+    location: "Near Sunrise Lane, Mosaic, west Celina",
+    lat: 33.26321,
+    lon: -96.85075,
+    optional: true,
+    units: [
+      { model: "SVL97-2", serial: "KBCZ064CHP1A75191", hours: "2,526 hrs", last: "Sat, Nov 28, 4:42 PM CT", fleet: "Fox Rental" }
+    ]
+  },
+  {
+    id: "o4",
+    title: "Zimmerer SVL75-3HWCC, east McKinney",
+    town: "McKinney",
+    company: "Zimmerer Rental",
+    group: "Zimmerer",
+    kind: "Optional",
+    detail: "A Zimmerer SVL75-3HWCC last reported on County Road 327 in east McKinney. It is about 3.8 miles east of the Spur 399 stop. No public project is tied to it.",
+    location: "County Road 327, east McKinney",
+    lat: 33.18222,
+    lon: -96.57290,
+    optional: true,
+    units: [
+      { model: "SVL75-3HWCC", serial: "KBCZ053CKS1E41713", hours: "823 hrs", last: "Sun, Nov 29, 4:33 PM CT", fleet: "Zimmerer" }
+    ]
+  }
+];
+
+const STOP_BY_ID = Object.fromEntries(STOPS.map(function (s) { return [s.id, s]; }));
+
+const CALLS = [
+  { id: "c1", title: "H-E-B Walsh Ranch, Aledo", detail: "New store wraps Dec 16, so this is the most time-sensitive call. Ask for the site GC and any last site, paving, or landscape units.", urgent: true },
+  { id: "c2", title: "HEB ISD, L.D. Bell", detail: "Call facilities about the construction manager and vendor setup. Two Fox track loaders were on site in the Dec 1 TED pull." },
+  { id: "c3", title: "Felix Construction", detail: "NTMWD Wylie water-plant valve job, $12.19M. Ask about start timing and support-fleet needs." },
+  { id: "c4", title: "Lloyd Plyler Construction", detail: "Sherman fleet services facility, TDLR start Dec 16. Confirm GMP approval and offer a telehandler and lifts." },
+  { id: "c5", title: "AK Gillis", detail: "Call about FM 2933. On Scout's Dec 2 follow-up list." },
+  { id: "c6", title: "Indus", detail: "Call about the I-35 Sanger award. On Scout's Dec 2 follow-up list." }
+];
+
+const CLUSTERS = [
+  {
+    id: "w1",
+    title: "North Texas Contracting, DFW Airport",
+    summary: "Three machines around DFW Airport: Grapevine Terminal C and nearby service roads, plus Irving.",
+    units: [
+      { model: "SVL75-3HW", serial: "KBCZ053CES1M49933", hours: "278 hrs", last: "Tue, Dec 1, 3:46 AM CT", fleet: "North Texas Contracting", town: "Grapevine", lat: 32.88987, lon: -97.04228 },
+      { model: "SVL75-3HW", serial: "KBCZ053CAT1B52063", hours: "146 hrs", last: "Tue, Dec 1, 2:03 AM CT", fleet: "North Texas Contracting", town: "Grapevine", lat: 32.89522, lon: -97.037 },
+      { model: "SVL75-3HW", serial: "KBCZ053CTS1L49690", hours: "176 hrs", last: "Mon, Nov 30, 3:52 PM CT", fleet: "North Texas Contracting", town: "Irving", lat: 32.89197, lon: -97.0204 }
+    ]
+  },
+  {
+    id: "w2",
+    title: "Sizelove, Jerri Lynn Drive, Watauga",
+    summary: "Two Sizelove machines on Jerri Lynn Drive in Watauga.",
+    units: [
+      { model: "SVL75-3W", serial: "KBCZ053CTR1K33125", hours: "1,084 hrs", last: "Tue, Dec 1, 3:41 AM CT", fleet: "Sizelove Construction", town: "Watauga", lat: 32.86699, lon: -97.26058 },
+      { model: "SVL75-3W", serial: "KBCZ053CVR1L33605", hours: "1,605 hrs", last: "Mon, Nov 30, 5:12 PM CT", fleet: "Sizelove Construction", town: "Watauga", lat: 32.86742, lon: -97.2604 }
+    ]
+  },
+  {
+    id: "w3",
+    title: "Sizelove, Old Decatur Road, Fort Worth",
+    summary: "Two more Sizelove machines on Old Decatur Road in Fort Worth.",
+    units: [
+      { model: "SVL75-3W", serial: "KBCZ053CLR1L33753", hours: "1,425 hrs", last: "Mon, Nov 30, 4:45 PM CT", fleet: "Sizelove Construction", town: "Fort Worth", lat: 32.82825, lon: -97.37634 },
+      { model: "SVL75-3W", serial: "KBCZ053CER1G28454", hours: "1,542 hrs", last: "Mon, Nov 30, 5:51 PM CT", fleet: "Sizelove Construction", town: "Fort Worth", lat: 32.82711, lon: -97.37766 }
+    ]
+  },
+  {
+    id: "w4",
+    title: "Schafer Rental, Bravo Street, Northlake",
+    summary: "One Schafer machine on Bravo Street in the Northlake and Fort Worth area.",
+    units: [
+      { model: "SVL75-3W", serial: "KBCZ053CPS1F43737", hours: "222 hrs", last: "Tue, Dec 1, 7:32 PM CT", fleet: "Schafer Rental", town: "Northlake / Fort Worth", lat: 33.02543, lon: -97.29187 }
+    ]
+  }
+];
+
+const GROUP_OPTIONS = [
+  { value: "All", label: "All stops" },
+  { value: "Jobs", label: "Hot jobs (Armor, SYB, Sinacola, Crossland, Dean)" },
+  { value: "Champion", label: "Champion unit 78421" },
+  { value: "Sizelove", label: "Sizelove" },
+  { value: "Schafer", label: "Schafer" },
+  { value: "Zimmerer", label: "Zimmerer" },
+  { value: "Fox", label: "Fox" },
+  { value: "North Texas Contracting", label: "North Texas Contracting" }
+];
+
+const MELISSA = "Acadia's Melissa 30-inch water main is also optional. The line is about 3 miles, tied to the East Water Facility on County Road 71. The exact alignment was not pinned, so treat Melissa as a look-around if you are already headed that way, not as a stop.";
+
+const EXCLUSIONS = "Machines at a company's own yard were left off: Schafer at 2340 Lombardy Ln in Dallas, Sizelove at 11120 S Pipeline Rd in Euless, and North Texas Contracting at 7368 FM 2449 in Ponder. Zimmerer, Fox, and Kubota of Dallas yards and Fox's Grapevine cluster are also left off. NEWCO machines at NTNSM or RPM yards/plants, Toyota Stadium, Moore Farm, Headquarters Dr, and Virginia Pkwy are not on this route. Any equipment demand inferred from a machine location is a sales hypothesis until it is confirmed on site.";
+
+const SOURCE_NOTE = "Fox and Zimmerer locations come from the Dec 1 TED exports. North Texas Contracting, Schafer Rental, and Sizelove Construction come from the Dec 2 nightly exports. Times are Central Time as they appear in those files. Start around 7:30 AM CT and plan to be back by 5 PM CT. Straight-line miles are measured from 210 Scott Lane, Pilot Point, TX 76258, so drive distance will be longer.";
+
+function miles(aLat, aLon, bLat, bLon) {
+  var R = 3958.8;
+  var rad = Math.PI / 180;
+  var dLat = (bLat - aLat) * rad;
+  var dLon = (bLon - aLon) * rad;
+  var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+function dist(a, b) {
+  var aLat = a ? a.lat : OFFICE.lat;
+  var aLon = a ? a.lon : OFFICE.lon;
+  var bLat = b ? b.lat : OFFICE.lat;
+  var bLon = b ? b.lon : OFFICE.lon;
+  return miles(aLat, aLon, bLat, bLon);
+}
+
+function mapPoint(s) {
+  return s.navAddr ? s.navAddr : (s.lat + "," + s.lon);
+}
+
+function navUrl(s) {
+  return "https://www.google.com/maps/dir/?api=1&destination=" + mapPoint(s) + "&travelmode=driving";
+}
+
+function fullRouteUrl(route) {
+  var parts = [OFFICE_ADDR].concat(route.map(mapPoint), [OFFICE_ADDR]);
+  return "https://www.google.com/maps/dir/" + parts.join("/");
+}
+
+function remainingUrl(rest) {
+  var ways = rest.slice(0, 9).map(mapPoint).join("%7C");
+  return "https://www.google.com/maps/dir/?api=1&destination=" + OFFICE_ADDR + "&waypoints=" + ways + "&travelmode=driving";
+}
+
+function pointUrl(lat, lon) {
+  return "https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lon + "&travelmode=driving";
+}
+
+function fmt(n) {
+  return n.toFixed(1);
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function defaultSaved() {
+  var on = {};
+  STOPS.forEach(function (s) { on[s.id] = !s.optional; });
+  return { order: STOPS.map(function (s) { return s.id; }), on: on, rec: {}, calls: {} };
+}
+
+function storageAvailable() {
+  try {
+    var s = window.localStorage;
+    s.setItem("__field_route_test", "1");
+    s.removeItem("__field_route_test");
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function loadSaved() {
+  var base = defaultSaved();
+  try {
+    if (!storageAvailable()) return base;
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    var parsed = JSON.parse(raw);
+    var known = parsed.order ? parsed.order.filter(function (id) { return STOP_BY_ID[id]; }) : [];
+    var order = known.slice();
+    base.order.forEach(function (id) {
+      if (order.indexOf(id) < 0) order.push(id);
+    });
+    return {
+      order: order,
+      on: Object.assign({}, base.on, parsed.on || {}),
+      rec: parsed.rec || {},
+      calls: parsed.calls || {}
+    };
+  } catch (e) {
+    return base;
+  }
+}
+
+var saved = loadSaved();
+var persists = storageAvailable();
+var tab = "route";
+var group = "All";
+var hideVisited = false;
+var openDetails = {};
+var confirmReset = false;
+var copyNote = "";
+
+ensureTodayReady();
+
+function persist() {
+  try {
+    if (persists) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch (e) {}
+}
+
+function recOf(id) {
+  return saved.rec[id] || { visited: false, outcome: "", notes: "" };
+}
+
+function callOf(id) {
+  return saved.calls[id] || { called: false, phone: "", result: "" };
+}
+
+function patchRec(id, patch) {
+  var cur = recOf(id);
+  saved.rec[id] = { visited: cur.visited, outcome: cur.outcome, notes: cur.notes };
+  Object.keys(patch).forEach(function (k) { saved.rec[id][k] = patch[k]; });
+  persist();
+  render();
+}
+
+function patchCall(id, patch) {
+  var cur = callOf(id);
+  saved.calls[id] = { called: cur.called, phone: cur.phone, result: cur.result };
+  Object.keys(patch).forEach(function (k) { saved.calls[id][k] = patch[k]; });
+  persist();
+  render();
+}
+
+function pickOutcome(id, outcome) {
+  var current = recOf(id).outcome;
+  if (current === outcome) {
+    patchRec(id, { outcome: "" });
+  } else {
+    patchRec(id, { outcome: outcome, visited: outcome !== "Skip" });
+  }
+}
+
+function toggleOptional(id, value) {
+  saved.on[id] = value;
+  if (!value) {
+    persist();
+    render();
+    return;
+  }
+  var stop = STOP_BY_ID[id];
+  var rest = saved.order.filter(function (x) { return x !== id; });
+  var routeIds = rest.filter(function (x) { return saved.on[x]; });
+  var bestPos = routeIds.length;
+  var bestCost = Infinity;
+  for (var pos = 0; pos <= routeIds.length; pos++) {
+    var before = pos === 0 ? null : STOP_BY_ID[routeIds[pos - 1]];
+    var after = pos === routeIds.length ? null : STOP_BY_ID[routeIds[pos]];
+    var cost = dist(before, stop) + dist(stop, after) - dist(before, after);
+    if (cost < bestCost) {
+      bestCost = cost;
+      bestPos = pos;
+    }
+  }
+  var insertAt = rest.length;
+  if (bestPos < routeIds.length) insertAt = rest.indexOf(routeIds[bestPos]);
+  else if (routeIds.length > 0) insertAt = rest.indexOf(routeIds[routeIds.length - 1]) + 1;
+  saved.order = rest.slice(0, insertAt).concat([id], rest.slice(insertAt));
+  persist();
+  render();
+}
+
+function moveStop(id, dir, shownIds) {
+  var idx = shownIds.indexOf(id);
+  var nb = shownIds[idx + dir];
+  if (!nb) return;
+  var order = saved.order.slice();
+  var a = order.indexOf(id);
+  var b = order.indexOf(nb);
+  order[a] = nb;
+  order[b] = id;
+  saved.order = order;
+  persist();
+  render();
+}
+
+function routeStops() {
+  return saved.order.filter(function (id) { return saved.on[id]; }).map(function (id) { return STOP_BY_ID[id]; });
+}
+
+function offStops() {
+  return saved.order.filter(function (id) { return !saved.on[id]; }).map(function (id) { return STOP_BY_ID[id]; });
+}
+
+function legsAndTotal(route) {
+  var legs = {};
+  var total = 0;
+  for (var i = 0; i < route.length; i++) {
+    var d = dist(i === 0 ? null : route[i - 1], route[i]);
+    legs[route[i].id] = d;
+    total += d;
+  }
+  if (route.length > 0) total += dist(route[route.length - 1], null);
+  return { legs: legs, total: total };
+}
+
+function buildSummary(route, total) {
+  var visitedCount = route.filter(function (s) { return recOf(s.id).visited; }).length;
+  var skippedCount = route.filter(function (s) { return recOf(s.id).outcome === "Skip"; }).length;
+  var leadCount = route.filter(function (s) { return recOf(s.id).outcome === "Lead"; }).length;
+  var quoteCount = route.filter(function (s) { return recOf(s.id).outcome === "Quote requested"; }).length;
+  var talkedCount = route.filter(function (s) { return recOf(s.id).outcome === "Talked to super"; }).length;
+  var lines = [];
+  lines.push("Field route, " + new Date(currentDate + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }));
+  lines.push("Visited " + visitedCount + " of " + route.length + " stops. Talked to super " + talkedCount + ", leads " + leadCount + ", quotes requested " + quoteCount + ", skipped " + skippedCount + ".");
+  lines.push("Planned route: " + fmt(total) + " straight-line miles from 210 Scott Lane, Pilot Point.");
+  var visited = route.filter(function (s) { return recOf(s.id).visited; });
+  if (visited.length) {
+    lines.push("");
+    lines.push("VISITED");
+    visited.forEach(function (s) {
+      var r = recOf(s.id);
+      var tail = [r.outcome, r.notes.trim()].filter(function (x) { return x.length > 0; }).join(". ");
+      lines.push("- " + s.town + ", " + s.company + " (" + s.title + ")" + (tail ? ": " + tail : ""));
+    });
+  }
+  var leads = route.filter(function (s) {
+    var o = recOf(s.id).outcome;
+    return o === "Lead" || o === "Quote requested";
+  });
+  if (leads.length) {
+    lines.push("");
+    lines.push("LEADS AND QUOTES");
+    leads.forEach(function (s) {
+      var r = recOf(s.id);
+      lines.push("- " + s.company + ", " + s.town + ": " + r.outcome + (r.notes.trim() ? ". " + r.notes.trim() : ""));
+    });
+  }
+  var noted = route.filter(function (s) { return !recOf(s.id).visited && recOf(s.id).outcome !== ""; });
+  if (noted.length) {
+    lines.push("");
+    lines.push("SKIPPED OR NO ONE THERE");
+    noted.forEach(function (s) {
+      var r = recOf(s.id);
+      lines.push("- " + s.town + ", " + s.company + ": " + r.outcome + (r.notes.trim() ? ". " + r.notes.trim() : ""));
+    });
+  }
+  var notVisited = route.filter(function (s) { return !recOf(s.id).visited && recOf(s.id).outcome === ""; });
+  if (notVisited.length) {
+    lines.push("");
+    lines.push("NOT VISITED");
+    notVisited.forEach(function (s) {
+      var r = recOf(s.id);
+      lines.push("- " + s.town + ", " + s.company + (r.notes.trim() ? ": " + r.notes.trim() : ""));
+    });
+  }
+  var called = CALLS.filter(function (c) { return callOf(c.id).called; });
+  if (called.length) {
+    lines.push("");
+    lines.push("CALLS MADE");
+    called.forEach(function (c) {
+      var r = callOf(c.id);
+      lines.push("- " + c.title + (r.result.trim() ? ": " + r.result.trim() : ""));
+    });
+  }
+  return lines.join("\n");
+}
+
+function unitHtml(units) {
+  return units.map(function (u) {
+    return '<div class="sub">' + esc(u.model) + " · " + esc(u.serial) + " · " + esc(u.hours) + " · " + esc(u.fleet) + " · last report " + esc(u.last) + "</div>";
+  }).join("");
+}
+
+function renderStop(stop, route, legs, shown) {
+  var r = recOf(stop.id);
+  var isOpen = openDetails[stop.id] === true;
+  var done = r.visited || r.outcome === "Skip";
+  var leg = legs[stop.id] || 0;
+  var routeIdx = -1;
+  for (var i = 0; i < route.length; i++) if (route[i].id === stop.id) routeIdx = i;
+  var from = routeIdx === 0 ? "the office" : "the previous stop";
+  var shownIds = shown.map(function (s) { return s.id; });
+  var si = shownIds.indexOf(stop.id);
+  var canUp = si > 0;
+  var canDown = si >= 0 && si < shown.length - 1;
+  var meta = fmt(leg) + " mi from " + from;
+  if (stop.approx) meta += " · approximate pin";
+  if (stop.mustStop) meta += " · must-stop";
+  if (r.visited) meta += " · visited";
+  if (r.outcome) meta += " · " + r.outcome;
+  var outcomes = OUTCOMES.map(function (o) {
+    var sel = r.outcome === o ? " selected" : "";
+    return '<button type="button" class="btn' + sel + '" data-act="outcome" data-id="' + stop.id + '" data-val="' + esc(o) + '">' + esc(o) + "</button>";
+  }).join("");
+  var details = "";
+  if (isOpen) {
+    details = '<div class="body">' + esc(stop.detail) + "</div>" +
+      (stop.note ? '<div class="sub">' + esc(stop.note) + "</div>" : "") +
+      '<div class="sub">' + esc(stop.location) + " · GPS " + stop.lat.toFixed(5) + ", " + stop.lon.toFixed(5) + "</div>" +
+      (stop.units ? unitHtml(stop.units) : "");
+  }
+  return '<article class="card' + (done ? " dim" : "") + '">' +
+    '<div class="stop-top"><div class="badge">' + (routeIdx + 1) + "</div>" +
+    "<div><div class=\"title\">" + esc(stop.title) + "</div>" +
+    '<div class="sub">' + esc(stop.town) + " · " + esc(stop.company) + " · " + esc(stop.kind) + "</div>" +
+    '<div class="sub">' + esc(meta) + "</div></div></div>" +
+    '<div class="row">' +
+    '<a class="linkbtn primary" href="' + esc(navUrl(stop)) + '" target="_blank" rel="noopener noreferrer">Navigate</a>' +
+    '<button type="button" class="btn' + (r.visited ? " selected" : "") + '" data-act="visited" data-id="' + stop.id + '">' +
+    (r.visited ? "Visited ✓" : "Mark visited") + "</button></div>" +
+    '<div class="row">' + outcomes + "</div>" +
+    '<textarea data-act="notes" data-id="' + stop.id + '" placeholder="Notes: who you talked to, what they need, when">' + esc(r.notes) + "</textarea>" +
+    '<div class="row">' +
+    '<button type="button" class="btn quiet" data-act="details" data-id="' + stop.id + '">' + (isOpen ? "Hide details" : "Details") + "</button>" +
+    '<button type="button" class="btn quiet" data-act="up" data-id="' + stop.id + '"' + (canUp ? "" : " disabled") + ">Move up ↑</button>" +
+    '<button type="button" class="btn quiet" data-act="down" data-id="' + stop.id + '"' + (canDown ? "" : " disabled") + ">Move down ↓</button>" +
+    (stop.optional ? '<button type="button" class="btn quiet" data-act="remove" data-id="' + stop.id + '">Remove optional stop</button>' : "") +
+    "</div>" + details + "</article>";
+}
+
+function renderRouteTab(route, legs, total) {
+  var visitedCount = route.filter(function (s) { return recOf(s.id).visited; }).length;
+  var remaining = route.filter(function (s) {
+    var r = recOf(s.id);
+    return !r.visited && r.outcome !== "Skip";
+  });
+  var shown = route.filter(function (s) {
+    if (group !== "All" && s.group !== group) return false;
+    if (hideVisited && (recOf(s.id).visited || recOf(s.id).outcome === "Skip")) return false;
+    return true;
+  });
+  var opts = GROUP_OPTIONS.map(function (o) {
+    return '<option value="' + esc(o.value) + '"' + (group === o.value ? " selected" : "") + ">" + esc(o.label) + "</option>";
+  }).join("");
+  var html = '<div class="metrics">' +
+    '<div class="metric"><div class="val">' + visitedCount + " / " + route.length + '</div><div class="lab">Visited</div></div>' +
+    '<div class="metric"><div class="val">' + fmt(total) + '</div><div class="lab">Miles, round trip · straight line</div></div>' +
+    '<div class="metric"><div class="val">' + remaining.length + '</div><div class="lab">Stops left</div></div></div>' +
+    '<div class="row">' +
+    '<a class="linkbtn primary" href="' + esc(fullRouteUrl(route)) + '" target="_blank" rel="noopener noreferrer">Open full route in Google Maps</a>' +
+    (remaining.length ? '<a class="linkbtn" href="' + esc(remainingUrl(remaining)) + '" target="_blank" rel="noopener noreferrer">Remaining stops from here</a>' : "") +
+    '<button type="button" class="btn" data-act="optimize">Optimize route</button>' +
+    "</div>" +
+    '<div class="select-wrap"><label for="group">Show</label><select id="group">' + opts + "</select></div>" +
+    '<label class="toggle"><input type="checkbox" id="hideVisited"' + (hideVisited ? " checked" : "") + "> Hide visited and skipped</label>" +
+    '<div class="stack" id="stopList">' + shown.map(function (s) { return renderStop(s, route, legs, shown); }).join("") + "</div>";
+  if (!shown.length) html += "<p class=\"body\">Nothing matches this filter. Change Show or turn off Hide visited.</p>";
+  var off = offStops();
+  if (off.length) {
+    html += '<h2 class="section-h">Optional stops, off</h2>';
+    html += '<p class="caption">Turn one on and it drops into the route where it adds the fewest miles. You can move it after.</p>';
+    html += '<div class="stack">' + off.map(function (s) {
+      return '<article class="card"><div class="title">' + esc(s.title) + "</div>" +
+        '<div class="sub">' + esc(s.town) + " · " + esc(s.company) + "</div>" +
+        '<div class="body">' + esc(s.detail) + "</div>" +
+        (s.units ? unitHtml(s.units) : "") +
+        '<label class="toggle"><input type="checkbox" data-act="addopt" data-id="' + s.id + '"> Add to route</label></article>';
+    }).join("") + "</div>";
+    html += '<p class="body" style="margin-top:12px">' + esc(MELISSA) + "</p>";
+  } else {
+    html += '<h2 class="section-h">Optional stops, all on</h2>';
+    html += '<p class="body">' + esc(MELISSA) + "</p>";
+  }
+  html += '<div class="callout"><strong>What is left off</strong>' + esc(EXCLUSIONS) + "</div>";
+  html += '<p class="body">' + esc(SOURCE_NOTE) + "</p>";
+  return html;
+}
+
+function renderCallsTab() {
+  var html = '<p class="body">Tap Call once a number is saved. No numbers were on file for these contacts, so type one in and it stays on this phone.</p>';
+  html += '<div class="stack">';
+  CALLS.forEach(function (c) {
+    var r = callOf(c.id);
+    var digits = r.phone.replace(/[^0-9+]/g, "");
+    html += '<article class="card' + (r.called ? " dim" : "") + '">';
+    html += '<div class="title">' + esc(c.title) + (c.urgent ? " · urgent" : "") + "</div>";
+    html += '<div class="body">' + esc(c.detail) + "</div>";
+    html += '<div class="field"><label>Phone number</label><input type="text" inputmode="tel" data-act="phone" data-id="' + c.id + '" placeholder="Add a number" value="' + esc(r.phone) + '"></div>';
+    html += '<div class="row">';
+    if (digits.length >= 7) {
+      html += '<a class="linkbtn primary" href="tel:' + esc(digits) + '">Call ' + esc(r.phone.trim()) + "</a>";
+    }
+    html += '<button type="button" class="btn' + (r.called ? " selected" : "") + '" data-act="called" data-id="' + c.id + '">' + (r.called ? "Called ✓" : "Mark called") + "</button>";
+    html += "</div>";
+    html += '<div class="field"><label>Result</label><input type="text" data-act="result" data-id="' + c.id + '" placeholder="Who answered, what was said" value="' + esc(r.result) + '"></div>';
+    html += "</article>";
+  });
+  html += "</div>";
+  return html;
+}
+
+function renderWestTab() {
+  var html = '<div class="callout"><strong>For another day, north or west</strong>A north and west leg does not fit today\'s loop without a lot of backtracking. These clusters come from the Dec 2 North Texas Contracting, Sizelove, and Schafer exports. Miles are straight line from 210 Scott Lane.</div>';
+  html += '<div class="stack">';
+  CLUSTERS.forEach(function (c) {
+    var first = c.units[0];
+    var away = miles(OFFICE.lat, OFFICE.lon, first.lat, first.lon);
+    var waypoints = c.units.map(function (u) { return u.lat + "," + u.lon; }).join("/");
+    html += '<article class="card"><div class="title">' + esc(c.title) + "</div>";
+    html += '<div class="sub">' + c.units.length + (c.units.length === 1 ? " machine" : " machines") + " · about " + fmt(away) + " mi from the office</div>";
+    html += '<div class="body">' + esc(c.summary) + "</div>";
+    c.units.forEach(function (u) {
+      html += '<div class="sub">' + esc(u.town) + " · " + esc(u.model) + " · " + esc(u.serial) + " · " + esc(u.hours) + " · " + esc(u.fleet) + " · last report " + esc(u.last) + " · GPS " + u.lat.toFixed(5) + ", " + u.lon.toFixed(5) + "</div>";
+      html += '<a class="linkbtn" href="' + esc(pointUrl(u.lat, u.lon)) + '" target="_blank" rel="noopener noreferrer">Navigate to this machine</a>';
+    });
+    if (c.units.length > 1) {
+      html += '<a class="linkbtn primary" href="' + esc("https://www.google.com/maps/dir/" + waypoints) + '" target="_blank" rel="noopener noreferrer">Open cluster route in Google Maps</a>';
+    }
+    html += "</article>";
+  });
+  html += "</div>";
+  html += '<p class="body">The North Texas Contracting unit in Denton County was left off because it sits 0.4 miles from the company\'s Ponder yard.</p>';
+  html += '<p class="body">GarrettX had no machines in North Texas in the Dec 2 pull. The fleet last reported in Arkansas and Oklahoma, mostly around Springdale and nearby towns, so it is not a stop for this route.</p>';
+  html += '<p class="body">The Fox SVL75-3 on West Chapman Drive in Sanger was on yesterday\'s Loop 2.</p>';
+  return html;
+}
+
+function renderSummaryTab(route, total) {
+  var visitedCount = route.filter(function (s) { return recOf(s.id).visited; }).length;
+  var skippedCount = route.filter(function (s) { return recOf(s.id).outcome === "Skip"; }).length;
+  var leadCount = route.filter(function (s) { return recOf(s.id).outcome === "Lead"; }).length;
+  var quoteCount = route.filter(function (s) { return recOf(s.id).outcome === "Quote requested"; }).length;
+  var talkedCount = route.filter(function (s) { return recOf(s.id).outcome === "Talked to super"; }).length;
+  var text = buildSummary(route, total);
+  var html = '<div class="metrics four">' +
+    '<div class="metric"><div class="val">' + visitedCount + " / " + route.length + '</div><div class="lab">Visited</div></div>' +
+    '<div class="metric"><div class="val">' + (leadCount + quoteCount) + '</div><div class="lab">Leads and quotes · ' + leadCount + " lead, " + quoteCount + " quote</div></div>" +
+    '<div class="metric"><div class="val">' + talkedCount + '</div><div class="lab">Talked to super</div></div>' +
+    '<div class="metric"><div class="val">' + skippedCount + '</div><div class="lab">Skipped</div></div></div>';
+  html += '<div class="row"><button type="button" class="btn primary" data-act="copy">Copy summary</button></div>';
+  if (copyNote) html += '<p class="sub">' + esc(copyNote) + "</p>";
+  html += '<pre class="copybox" id="summaryText">' + esc(text) + "</pre>";
+  html += '<div class="row" style="margin-top:12px">';
+  html += '<button type="button" class="btn" data-act="reset">' + (confirmReset ? "Tap again to clear all visits, notes, and calls" : "Clear visits, notes, and calls") + "</button>";
+  if (confirmReset) html += '<button type="button" class="btn quiet" data-act="cancel-reset">Cancel</button>';
+  html += "</div>";
+  html += persists
+    ? '<p class="body" style="margin-top:12px">Visits, notes, call numbers, route order, and optional stops are saved on this device in this browser.</p>'
+    : '<p class="body" style="margin-top:12px">Saving is not available in this view, so visits and notes will be lost when you close the page. Use the Copy button above before you leave.</p>';
+  return html;
+}
+
+function render() {
+  var titleEl = document.getElementById("pageTitle");
+  if (titleEl) titleEl.textContent = "ACE, " + new Date(currentDate + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  document.title = titleEl ? titleEl.textContent : "ACE";
+  var route = routeStops();
+  var calc = legsAndTotal(route);
+  var visitedCount = route.filter(function (s) { return recOf(s.id).visited; }).length;
+  var tabs = [
+    { id: "route", label: "Route", count: route.length },
+    { id: "calls", label: "Calls", count: CALLS.length },
+    { id: "west", label: "West-side day" },
+    { id: "plan", label: "Week Plan" },
+    { id: "summary", label: "Summary" }
+  ];
+  document.getElementById("tabs").innerHTML = tabs.map(function (t) {
+    return '<button type="button" class="tab" role="tab" aria-selected="' + (tab === t.id) + '" data-act="tab" data-val="' + t.id + '">' +
+      esc(t.label) + (t.count != null ? '<span class="count">' + t.count + "</span>" : "") + "</button>";
+  }).join("");
+  var html = "";
+  if (tab === "route") html = renderRouteTab(route, calc.legs, calc.total);
+  else if (tab === "calls") html = renderCallsTab();
+  else if (tab === "west") html = renderWestTab();
+  else if (tab === "plan") html = renderPlanTab();
+  else html = renderSummaryTab(route, calc.total);
+  document.getElementById("main").innerHTML = html;
+  document.getElementById("dock").innerHTML =
+    '<a class="linkbtn primary" href="' + esc(fullRouteUrl(route)) + '" target="_blank" rel="noopener noreferrer">Full route in Google Maps · ' + visitedCount + "/" + route.length + " done</a>" +
+    '<button type="button" class="btn topbtn" data-act="top">Top</button>';
+}
+
+function rememberFocus(el) {
+  if (!el || !el.getAttribute) return null;
+  return { act: el.getAttribute("data-act"), id: el.getAttribute("data-id"), start: el.selectionStart, end: el.selectionEnd };
+}
+
+function restoreFocus(info) {
+  if (!info || !info.act) return;
+  var nodes = document.querySelectorAll("[data-act=\"" + info.act + "\"]");
+  for (var i = 0; i < nodes.length; i++) {
+    if ((info.id && nodes[i].getAttribute("data-id") === info.id) || !info.id) {
+      nodes[i].focus();
+      if (typeof info.start === "number" && nodes[i].setSelectionRange) {
+        try { nodes[i].setSelectionRange(info.start, info.end); } catch (e) {}
+      }
+      return;
+    }
+  }
+}
+
+function renderPlanTab() {
+  var html = '<h2>Week Plan</h2><p class="lede">Wake up with a route ready. Select a day to view or edit its route. Today is pre-optimized from the core stops.</p>';
+  var today = new Date();
+  html += '<div class="stack">';
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(today);
+    d.setDate(today.getDate() + i);
+    var ds = d.toISOString().slice(0, 10);
+    var day = getDayRoute(ds);
+    var count = Object.keys(day.on || {}).filter(function (k) { return day.on[k]; }).length;
+    var isToday = ds === currentDate;
+    html += '<div class="card' + (isToday ? " selected" : "") + '">' +
+      '<div class="title">' + d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }) + (isToday ? " · today" : "") + '</div>' +
+      '<div class="sub">' + count + ' stops planned</div>' +
+      '<div class="row"><button type="button" class="btn" data-act="switchday" data-val="' + ds + '">Open this day</button></div></div>';
+  }
+  html += '</div>';
+  html += '<p class="body" style="margin-top:16px">Each day keeps its own stop order and optional toggles. Visits and notes stay with the day you are viewing.</p>';
+  return html;
+}
+
+function onClick(e) {
+  var el = e.target.closest("[data-act]");
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  var id = el.getAttribute("data-id");
+  if (act === "tab") { tab = el.getAttribute("data-val"); confirmReset = false; copyNote = ""; render(); return; }
+  if (act === "optimize") { optimizeCurrentRoute(); return; }
+  if (act === "switchday") { switchToDate(el.getAttribute("data-val")); tab = "route"; render(); return; }
+  if (act === "gentomorrow") { generateTomorrowFromRemaining(); return; }
+  if (act === "top") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (act === "visited") { patchRec(id, { visited: !recOf(id).visited }); return; }
+  if (act === "outcome") { pickOutcome(id, el.getAttribute("data-val")); return; }
+  if (act === "details") { openDetails[id] = !openDetails[id]; render(); return; }
+  if (act === "up" || act === "down") {
+    var route = routeStops();
+    var shown = route.filter(function (s) {
+      if (group !== "All" && s.group !== group) return false;
+      if (hideVisited && (recOf(s.id).visited || recOf(s.id).outcome === "Skip")) return false;
+      return true;
+    });
+    moveStop(id, act === "up" ? -1 : 1, shown.map(function (s) { return s.id; }));
+    return;
+  }
+  if (act === "remove") { toggleOptional(id, false); return; }
+  if (act === "addopt") { toggleOptional(id, true); return; }
+  if (act === "called") { patchCall(id, { called: !callOf(id).called }); return; }
+  if (act === "reset") {
+    if (!confirmReset) { confirmReset = true; render(); return; }
+    saved.rec = {};
+    saved.calls = {};
+    confirmReset = false;
+    persist();
+    render();
+    return;
+  }
+  if (act === "cancel-reset") { confirmReset = false; render(); return; }
+  if (act === "copy") {
+    var route = routeStops();
+    var text = buildSummary(route, legsAndTotal(route).total);
+    function done(ok) {
+      copyNote = ok ? "Copied to the clipboard." : "Copy failed. Select the summary text and copy it yourself.";
+      render();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+}
+
+function fallbackCopy(text) {
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function patchRecSilent(id, patch) {
+  var cur = recOf(id);
+  saved.rec[id] = { visited: cur.visited, outcome: cur.outcome, notes: cur.notes };
+  Object.keys(patch).forEach(function (k) { saved.rec[id][k] = patch[k]; });
+  persist();
+}
+
+function patchCallSilent(id, patch) {
+  var cur = callOf(id);
+  saved.calls[id] = { called: cur.called, phone: cur.phone, result: cur.result };
+  Object.keys(patch).forEach(function (k) { saved.calls[id][k] = patch[k]; });
+  persist();
+}
+
+function onChange(e) {
+  var el = e.target;
+  if (el.id === "group") { group = el.value; render(); return; }
+  if (el.id === "hideVisited") { hideVisited = el.checked; render(); return; }
+  var act = el.getAttribute("data-act");
+  var id = el.getAttribute("data-id");
+  if (act === "notes") {
+    patchRecSilent(id, { notes: el.value });
+    return;
+  }
+  if (act === "phone") {
+    var before = callOf(id).phone.replace(/[^0-9+]/g, "").length >= 7;
+    patchCallSilent(id, { phone: el.value });
+    var after = el.value.replace(/[^0-9+]/g, "").length >= 7;
+    if (before !== after) {
+      var info = rememberFocus(el);
+      render();
+      restoreFocus(info);
+    }
+    return;
+  }
+  if (act === "result") {
+    patchCallSilent(id, { result: el.value });
+  }
+}
+
+// Theme toggle
+(function() {
+  var saved = localStorage.getItem("ace-theme");
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var theme = saved || (prefersDark ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", theme);
+  var btn = document.getElementById("themeToggle");
+  if (btn) {
+    btn.textContent = theme === "dark" ? "☀️" : "🌙";
+    btn.addEventListener("click", function() {
+      var current = document.documentElement.getAttribute("data-theme") || "light";
+      var next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("ace-theme", next);
+      btn.textContent = next === "dark" ? "☀️" : "🌙";
+    });
+  }
+})();
+
+document.getElementById("tabs").addEventListener("click", onClick);
+document.getElementById("main").addEventListener("click", onClick);
+document.getElementById("main").addEventListener("change", onChange);
+document.getElementById("main").addEventListener("input", onChange);
+document.getElementById("dock").addEventListener("click", onClick);
+render();
+  </script>
+</body>
+</html>
